@@ -151,13 +151,16 @@ body {
 }
 .project-card { transition: background 0.4s var(--ease-out), transform 0.5s var(--ease-out); }
 .project-card:hover { background: var(--surface-2); transform: translateY(-4px); }
+.site-footer { container-type: inline-size; }
 .footer-name {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-weight: 700;
-  font-size: clamp(3rem, 11.2vw, 13rem);
+  /* sized to the footer's own width (not the window), so it spans it exactly at any size */
+  font-size: 12.3cqi;
   line-height: 0.85;
   letter-spacing: -0.05em;
   white-space: nowrap;
+  text-align: center;
   color: transparent;
   -webkit-text-stroke: 1px rgba(180, 188, 204, 0.35);
 }

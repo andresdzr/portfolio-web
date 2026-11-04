@@ -7,7 +7,7 @@ export default function Contact() {
     <section id="contact" className="section" aria-labelledby="contact-title">
       <div className="wrap grid lg:grid-cols-12 gap-y-12 gap-x-8">
         <div className="lg:col-span-5">
-          <Heading id="contact-title" lines={["Let's build", <em key="e">something.</em>]} />
+          <Heading id="contact-title" lines={["Let's build", 'something.']} />
           <Reveal>
             <p className="t-lead text-slate-300 mt-6 max-w-[26ch]">
               Open to data engineering, telecommunications and cloud work, in Madrid or remote.
@@ -24,7 +24,7 @@ export default function Contact() {
         </Reveal>
       </div>
 
-      <footer className="wrap mt-[clamp(6rem,12vw,10rem)]">
+      <footer className="site-footer wrap mt-[clamp(6rem,12vw,10rem)]">
         <p aria-hidden="true" className="footer-name">Andrés Díaz Ruano</p>
         <div className="mt-6 flex flex-wrap justify-between gap-4 t-small text-slate-400">
           <span>{profile.location}</span>

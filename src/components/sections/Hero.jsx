@@ -39,11 +39,11 @@ function ChainLine({ progress, index, children }) {
 }
 
 const SEQUENCE_SECONDS = 9;
-const OPEN_END = 0.6; // share of the hero's scroll spent opening the window
+const OPEN_END = 1; // the whole pinned run opens the window; after that the hero scrolls away like any section
 
 // Cinematic opener. The name is set huge around a porthole that frames a live 3D orbit.
-// Scrolling opens the window to the whole screen; once it is fully open the page holds
-// still and the engineering chain plays by itself like a film, then hands back the scroll.
+// Scrolling opens the window to the whole screen; once it is fully open the engineering
+// chain plays by itself like a film, in place, whether or not the visitor keeps scrolling.
 export default function Hero() {
   const ref = useRef(null);
   const size = useFrameSize();
@@ -55,51 +55,23 @@ export default function Hero() {
   // then the sequence runs on its own clock
   const auto = useMotionValue(0);
   const [phase, setPhase] = useState('idle'); // idle | playing | done
+  const started = useRef(false); // set synchronously: scroll events arrive faster than renders
   const sceneProgress = useTransform([open, auto], ([o, a]) => o * 0.42 + a * 0.58);
   const hint = useTransform(auto, [0.94, 1], [0, 1]);
 
+  // once the window is fully open the film plays on its own clock; scrolling never
+  // drives, holds or hurries it, it only moves the page
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (phase !== 'idle' || v < OPEN_END - 0.002) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
+    if (started.current || v < OPEN_END - 0.002) return;
+    started.current = true;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       auto.set(1);
       setPhase('done');
       return;
     }
     setPhase('playing');
-    // hold the page exactly where the window finished opening
-    const el = ref.current;
-    const y = el.offsetTop + (el.offsetHeight - window.innerHeight) * OPEN_END;
-    const lenis = window.__lenis;
-    if (lenis) {
-      lenis.scrollTo(y, { immediate: true, force: true });
-      lenis.stop();
-    }
-    // swallow scrolling input while the film plays
-    const block = (e) => e.preventDefault();
-    const keys = (e) => {
-      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) e.preventDefault();
-    };
-    window.addEventListener('wheel', block, { passive: false });
-    window.addEventListener('touchmove', block, { passive: false });
-    window.addEventListener('keydown', keys);
-    release.current = () => {
-      window.removeEventListener('wheel', block);
-      window.removeEventListener('touchmove', block);
-      window.removeEventListener('keydown', keys);
-      lenis?.start();
-    };
-    animate(auto, 1, {
-      duration: SEQUENCE_SECONDS,
-      ease: 'linear',
-      onComplete: () => {
-        release.current();
-        setPhase('done');
-      },
-    });
+    animate(auto, 1, { duration: SEQUENCE_SECONDS, ease: 'linear', onComplete: () => setPhase('done') });
   });
-  const release = useRef(() => {});
-  useEffect(() => () => release.current(), []);
   const eased = useTransform(open, (e) => 1 - Math.pow(1 - e, 3));
   const bezelW = useTransform([eased, size], ([e, s]) => s.w + (s.vw - s.w) * e);
   const bezelH = useTransform([eased, size], ([e, s]) => s.h + (s.vh - s.h) * e);
@@ -114,7 +86,6 @@ export default function Hero() {
   const wordsOpacity = useTransform(scrollYProgress, [0.15, 0.4], [1, 0]);
   const fade = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
   const hintOpacity = useTransform(scrollYProgress, [0, 0.05], [1, 0]);
-  const exit = useTransform(scrollYProgress, [0.9, 1], [1, 0.35]);
 
   // Stop rendering the scene once the hero has scrolled away.
   useEffect(() => {
@@ -124,10 +95,10 @@ export default function Hero() {
   }, []);
 
   return (
-    <section id="home" ref={ref} className="relative h-[260vh]" aria-label="Introduction">
+    <section id="home" ref={ref} className="relative h-[220vh]" aria-label="Introduction">
       <div className="sticky top-0 h-[100svh] overflow-hidden hero-sky">
         {/* the scene, clipped to the porthole */}
-        <motion.div style={{ clipPath, opacity: exit }} className="absolute inset-0 z-10 hero-space">
+        <motion.div style={{ clipPath }} className="absolute inset-0 z-10 hero-space">
           <Suspense fallback={null}>
             <OrbitalHorizon progress={sceneProgress} active={active} />
           </Suspense>
@@ -215,14 +186,17 @@ export default function Hero() {
           </motion.div>
         </motion.nav>
 
-        {/* the chain, spelled out over the open window */}
-        <div className="hero-chain absolute inset-x-0 bottom-[12vh] z-20 px-[var(--gutter)] pointer-events-none">
-          {chain.map((line, i) => (
-            <ChainLine key={line} progress={auto} index={i}>
-              {line}
-            </ChainLine>
-          ))}
-        </div>
+        {/* the chain, spelled out over the open window; clipped to the window like the scene,
+            so it closes with it when the visitor scrolls back up */}
+        <motion.div style={{ clipPath }} className="absolute inset-0 z-20 pointer-events-none">
+          <div className="hero-chain absolute inset-x-0 bottom-[12vh] px-[var(--gutter)]">
+            {chain.map((line, i) => (
+              <ChainLine key={line} progress={auto} index={i}>
+                {line}
+              </ChainLine>
+            ))}
+          </div>
+        </motion.div>
 
         {phase === 'idle' && (
         <motion.div
