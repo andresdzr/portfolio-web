@@ -12,10 +12,13 @@ import Contact from './components/sections/Contact';
 import { navItems } from './data/content';
 import { ScrollProgress, CursorBeam } from './components/Polish';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
+import World from './world/World';
+import { useStory } from './world/story';
 
 export default function App() {
   const [activeId, setActiveId] = useState('home');
   useSmoothScroll();
+  useStory();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -39,7 +42,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative bg-bg">
+      <World />
+      <div className="relative z-10">
         <ScrollProgress />
         <CursorBeam />
         <StickyIndex activeId={activeId} />

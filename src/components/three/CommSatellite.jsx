@@ -20,19 +20,26 @@ function canvasTexture(w, h, draw) {
 
 // Blue-violet cells on a grid, copper bus bars and diamonds at the joints, copper frame.
 function solarCells(cols = 6, rows = 4) {
-  return canvasTexture(512, 512 * (rows / cols), (g, w, h) => {
+  return canvasTexture(1024, 1024 * (rows / cols), (g, w, h) => {
     const grad = g.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#2b2fb8');
-    grad.addColorStop(0.5, '#3a2fb0');
-    grad.addColorStop(1, '#2a3ccf');
+    grad.addColorStop(0, '#141a52');
+    grad.addColorStop(0.5, '#1d1c5e');
+    grad.addColorStop(1, '#16246e');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
     const cw = w / cols;
     const ch = h / rows;
     // fine cell lines
-    g.strokeStyle = 'rgba(150, 160, 255, 0.35)';
+    g.strokeStyle = 'rgba(150, 160, 255, 0.28)';
     g.lineWidth = 1;
-    for (let x = 0; x <= w; x += cw / 4) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    for (let x = 0; x <= w; x += cw / 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    // each cell varies a little in tone, as real strings do
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        g.fillStyle = `rgba(${40 + ((i * 7 + j * 13) % 5) * 12}, ${50 + ((i * 3 + j * 5) % 4) * 10}, 255, ${0.03 + ((i + j * 2) % 3) * 0.025})`;
+        g.fillRect(i * cw + 2, j * ch + 2, cw - 4, ch - 4);
+      }
+    }
     // cell borders
     g.strokeStyle = 'rgba(190, 200, 255, 0.55)';
     g.lineWidth = 2;
@@ -49,22 +56,22 @@ function solarCells(cols = 6, rows = 4) {
     }
     // frame
     g.strokeStyle = '#c47a4a';
-    g.lineWidth = 8;
-    g.strokeRect(4, 4, w - 8, h - 8);
+    g.lineWidth = 12;
+    g.strokeRect(6, 6, w - 12, h - 12);
   });
 }
 
 // Crumpled multi-layer insulation: patches of light and shadow over gold.
 function goldFoil() {
-  return canvasTexture(512, 512, (g, w, h) => {
+  return canvasTexture(1024, 1024, (g, w, h) => {
     g.fillStyle = '#b8862b';
     g.fillRect(0, 0, w, h);
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 900; i++) {
       const x = rnd() * w;
       const y = rnd() * h;
-      const r = 12 + rnd() * 60;
+      const r = 10 + rnd() * 70;
       const light = rnd() > 0.5;
       const grad = g.createRadialGradient(x, y, 0, x, y, r);
       grad.addColorStop(0, light ? 'rgba(255, 226, 140, 0.55)' : 'rgba(90, 50, 10, 0.5)');
@@ -74,7 +81,7 @@ function goldFoil() {
     }
     // creases
     g.strokeStyle = 'rgba(255, 235, 170, 0.35)';
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 160; i++) {
       g.lineWidth = 1 + rnd() * 2;
       g.beginPath();
       let x = rnd() * w;
@@ -193,7 +200,6 @@ function Dish({ feedRef }) {
 
 export default function CommSatellite({ feedRef, dishRef }) {
   const cells = useMemo(() => solarCells(6, 4), []);
-  const bodyCells = useMemo(() => solarCells(4, 5), []);
   const foil = useMemo(() => goldFoil(), []);
 
   return (
@@ -201,11 +207,11 @@ export default function CommSatellite({ feedRef, dishRef }) {
       {/* violet dome */}
       <mesh position={[0, 0.68, 0]} scale={[1, 0.55, 1]}>
         <sphereGeometry args={[0.4, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial color="#5b3fd6" metalness={0.6} roughness={0.12} clearcoat={1} clearcoatRoughness={0.05} />
+        <meshStandardMaterial color="#e9eaf0" metalness={0.35} roughness={0.38} />
       </mesh>
       <mesh position={[0, 0.68, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.4, 0.025, 12, 48]} />
-        <meshPhysicalMaterial color="#6d4ff0" metalness={0.7} roughness={0.15} clearcoat={1} />
+        <meshStandardMaterial color="#c3c7d2" metalness={0.9} roughness={0.28} />
       </mesh>
 
       {/* gold foil section */}
@@ -223,21 +229,21 @@ export default function CommSatellite({ feedRef, dishRef }) {
       {/* violet band */}
       <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.43, 0.06, 16, 64]} />
-        <meshPhysicalMaterial color="#5a3fe0" metalness={0.65} roughness={0.15} clearcoat={1} clearcoatRoughness={0.1} />
+        <meshStandardMaterial color="#c3c7d2" metalness={0.9} roughness={0.3} />
       </mesh>
       <mesh position={[0, -0.07, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.43, 0.02, 8, 64]} />
-        <meshPhysicalMaterial color="#7a5cff" metalness={0.7} roughness={0.15} clearcoat={1} />
+        <meshStandardMaterial color="#9aa0b0" metalness={0.9} roughness={0.3} />
       </mesh>
 
       {/* solar-clad square section */}
       <mesh position={[0, -0.45, 0]}>
         <boxGeometry args={[0.66, 0.78, 0.66]} />
-        <meshPhysicalMaterial map={bodyCells} color="#c9c4ff" metalness={0.5} roughness={0.25} clearcoat={1} clearcoatRoughness={0.12} />
+        <meshStandardMaterial map={foil} bumpMap={foil} bumpScale={2.5} color="#ffd98a" metalness={0.95} roughness={0.34} />
       </mesh>
       <mesh position={[0, -0.86, 0]}>
         <boxGeometry args={[0.6, 0.05, 0.6]} />
-        <meshStandardMaterial color="#3b2a9a" metalness={0.7} roughness={0.3} />
+        <meshStandardMaterial color="#b9bdc9" metalness={0.85} roughness={0.3} />
       </mesh>
 
       {/* wings, mounted on the gold section */}

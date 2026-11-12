@@ -37,6 +37,12 @@ export function CursorBeam() {
     const onMove = (e) => {
       x = e.clientX;
       y = e.clientY;
+      // hidden until the pointer first moves, so it never sits as a stray glow in a corner
+      if (beam.current && beam.current.style.opacity !== '1') {
+        bx = x;
+        by = y;
+        beam.current.style.opacity = '1';
+      }
       if (!raf) raf = requestAnimationFrame(tick);
       const panel = e.target.closest?.('.panel--lit');
       if (panel) {
@@ -52,5 +58,5 @@ export function CursorBeam() {
     };
   }, []);
 
-  return <div ref={beam} aria-hidden="true" className="cursor-beam" />;
+  return <div ref={beam} aria-hidden="true" className="cursor-beam" style={{ opacity: 0, transition: 'opacity 0.6s' }} />;
 }
