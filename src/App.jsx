@@ -12,13 +12,10 @@ import Contact from './components/sections/Contact';
 import { navItems } from './data/content';
 import { ScrollProgress, CursorBeam } from './components/Polish';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
-import World from './world/World';
-import { useStory } from './world/story';
 
 export default function App() {
   const [activeId, setActiveId] = useState('home');
   useSmoothScroll();
-  useStory();
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -40,9 +37,23 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
+  // Once the first screen has finished loading, fetch the 3D scenes in the background, so
+  // they are already there when the visitor scrolls to them instead of loading on arrival.
+  useEffect(() => {
+    const warm = () => {
+      import('./components/three/SignalField');
+      import('./components/three/SatelliteDish');
+      import('./components/three/NeuralConstellation');
+      import('./components/three/CloudNetwork');
+    };
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 1500 }) : setTimeout(warm, 300));
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+    return () => window.removeEventListener('load', idle);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
-      <World />
       <div className="relative z-10">
         <ScrollProgress />
         <CursorBeam />

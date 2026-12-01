@@ -1,7 +1,9 @@
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { Heading, Reveal } from '../Reveal';
-import SignalField from '../three/SignalField';
+import { useNear } from '../../hooks/useNear';
 import { profile } from '../../data/content';
+
+const SignalField = lazy(() => import('../three/SignalField'));
 
 const facts = [
   { value: 'Dual degree', label: 'Data Science and Engineering + Telecommunication Technologies, UC3M' },
@@ -11,16 +13,22 @@ const facts = [
 ];
 
 export default function Profile() {
+  // the 3D surface (and the code for it) loads only as the section approaches
+  const [nearRef, near] = useNear();
   return (
     <section id="profile" className="section" aria-labelledby="profile-title">
       <div className="wrap grid lg:grid-cols-12 gap-y-12 gap-x-8">
         <div className="lg:col-span-5">
           <Heading id="profile-title" lines={['Profile &', 'education']} />
-          <Reveal delay={0.1} className="scene-frame mt-10 h-[320px] lg:h-[460px] lg:-ml-[var(--gutter)] lg:w-[calc(100%+var(--gutter)*2)]">
-            <Suspense fallback={null}>
-              <SignalField />
-            </Suspense>
-          </Reveal>
+          <div ref={nearRef}>
+            <Reveal delay={0.1} className="scene-frame mt-10 h-[320px] lg:h-[460px] lg:-ml-[var(--gutter)] lg:w-[calc(100%+var(--gutter)*2)]">
+              {near && (
+                <Suspense fallback={null}>
+                  <SignalField />
+                </Suspense>
+              )}
+            </Reveal>
+          </div>
         </div>
         <div className="lg:col-span-7 lg:pt-3">
           <Reveal>

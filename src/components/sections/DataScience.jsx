@@ -1,5 +1,6 @@
+import { lazy } from 'react';
 import SceneSection from '../SceneSection';
-import NeuralConstellation from '../three/NeuralConstellation';
+const NeuralConstellation = lazy(() => import('../three/NeuralConstellation'));
 import { Heading, Reveal } from '../Reveal';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { dataScience } from '../../data/content';

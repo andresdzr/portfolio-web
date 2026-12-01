@@ -1,5 +1,6 @@
+import { lazy } from 'react';
 import SceneSection from '../SceneSection';
-import SatelliteDish from '../three/SatelliteDish';
+const SatelliteDish = lazy(() => import('../three/SatelliteDish'));
 import { Heading, Reveal } from '../Reveal';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { telecom } from '../../data/content';

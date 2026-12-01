@@ -1,5 +1,6 @@
+import { lazy } from 'react';
 import SceneSection from '../SceneSection';
-import CloudNetwork from '../three/CloudNetwork';
+const CloudNetwork = lazy(() => import('../three/CloudNetwork'));
 import { Heading, Reveal } from '../Reveal';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { cloud } from '../../data/content';

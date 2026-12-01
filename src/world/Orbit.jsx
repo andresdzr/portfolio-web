@@ -14,6 +14,10 @@ export const EARTH_C = new THREE.Vector3(0, -640, 0);
 export const SAT_POS = new THREE.Vector3(0, 1.5, 0);
 export const SUN = new THREE.Vector3(0.62, 0.5, 0.6).normalize();
 
+// capture.html renders the scene in layers for the hero's stills: ?layer=bg (everything but
+// the craft and its beam) or ?layer=sat (the craft alone, on black).
+export const LAYER = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('layer') : null;
+
 // Where the downlink starts and lands, refreshed every frame from the dish itself: the
 // feed's position, and the point where the dish's own axis meets the planet.
 const link = {
@@ -105,10 +109,13 @@ const earthShader = {
       float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
 
       // the real planet: NASA's Blue Marble, wrapped on the globe (public domain)
-      vec2 uv = vec2(atan(n.z, n.x) / 6.2831853 + 0.5, asin(clamp(n.y, -1.0, 1.0)) / 3.1415927 + 0.5);
+      vec2 uv = vec2(0.5 - atan(n.z, n.x) / 6.2831853, asin(clamp(n.y, -1.0, 1.0)) / 3.1415927 + 0.5);
       vec3 tex = pow(texture2D(uDay, uv).rgb, vec3(2.2));
       landMask = 1.0 - smoothstep(0.0, 0.05, tex.b - max(tex.r, tex.g));
-      vec3 surface = tex * 1.25;
+      float lum = dot(tex, vec3(0.3, 0.5, 0.2));
+      vec3 seaTex = mix(vec3(0.010, 0.07, 0.30), vec3(0.04, 0.34, 0.62), smoothstep(0.004, 0.06, lum));
+      vec3 landTex = mix(vec3(dot(tex, vec3(0.33))), tex, 0.8) * 2.1;
+      vec3 surface = mix(seaTex, landTex, landMask);
       vec3 lit = surface * (0.05 + 2.6 * mix(max(ndl, 0.0), diff, landMask));
       lit += vec3(1.0, 0.92, 0.78) * glint * (1.0 - landMask) * day;
       lit += vec3(0.25, 0.45, 0.85) * fres * (1.0 - landMask) * 0.35 * day;
@@ -116,11 +123,11 @@ const earthShader = {
       // ---- clouds, and the shadow they cast
       vec3 drift = vec3(uTime * 0.0035, 0.0, uTime * 0.0018);
       float cf = cloudField(n, drift, px, facing);
-      float clouds = smoothstep(0.22, 0.56, cf);
-      float shade = smoothstep(0.22, 0.56, cloudField(normalize(n + uSun * 0.012), drift, px, facing));
+      float clouds = smoothstep(0.05, 0.5, cf);
+      float shade = smoothstep(0.05, 0.5, cloudField(normalize(n + uSun * 0.012), drift, px, facing));
       lit *= 1.0 - shade * 0.5 * day;
       // thick cores are bright, thin edges let the ground through; lit from the sun side
-      float thick = smoothstep(0.42, 0.95, cf);
+      float thick = smoothstep(0.3, 0.9, cf);
       float cl = 0.34 + 2.1 * max(ndl, 0.0) * (0.7 + 0.3 * (1.0 - thick * shade));
       vec3 cloudCol = mix(vec3(0.90, 0.93, 1.0), vec3(1.0), thick) * cl;
       lit = mix(lit, cloudCol, clouds * (0.72 + 0.28 * thick));
@@ -196,17 +203,36 @@ function Earth() {
     return { ...earthShader, uniforms: u };
   }, [day]);
   const ref = useRef();
-  const tmp = useMemo(() => ({ v: new THREE.Vector3(), q: new THREE.Quaternion() }), []);
+  const tmp = useMemo(() => ({ v: new THREE.Vector3(), q: new THREE.Quaternion(), spin: new THREE.Quaternion(), axis: new THREE.Vector3(0, 1, 0) }), []);
+  // turn the globe so a chosen place sits under the satellite with north pointing away
+  // from the camera. The view runs north from that point, so placing it at 27°N 3°W puts
+  // Iberia and the western Mediterranean in the middle of the frame.
+  const base = useMemo(() => {
+    const lat = THREE.MathUtils.degToRad(27);
+    const lon = THREE.MathUtils.degToRad(-3);
+    const P = new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon));
+    const north = new THREE.Vector3(-Math.sin(lat) * Math.cos(lon), Math.cos(lat), Math.sin(lat) * Math.sin(lon));
+    const east = new THREE.Vector3().crossVectors(north, P);
+    const local = new THREE.Matrix4().makeBasis(east, P, north);
+    // in the world: the place faces up and a little toward the camera, north runs to -Z
+    const up = new THREE.Vector3(0, 1, 0.1).normalize();
+    const n = new THREE.Vector3(0, 0, -1).addScaledVector(up, 0.1).normalize();
+    const e = new THREE.Vector3().crossVectors(n, up).normalize();
+    n.crossVectors(up, e);
+    const world = new THREE.Matrix4().makeBasis(e, up, n);
+    return new THREE.Quaternion().setFromRotationMatrix(world.multiply(local.invert()));
+  }, []);
   useFrame(({ clock }) => {
     mat.uniforms.uTime.value = clock.elapsedTime;
-    ref.current.rotation.z = clock.elapsedTime * 0.0032; // the ground slides under the orbit
+    // the planet turns on its own axis, slowly, so the ground slides under the orbit
+    ref.current.quaternion.copy(base).multiply(tmp.spin.setFromAxisAngle(tmp.axis, clock.elapsedTime * 0.0028));
     // where the downlink lands, in the planet's own turning frame
     ref.current.getWorldQuaternion(tmp.q).invert();
     mat.uniforms.uSpot.value.copy(tmp.v.copy(link.hit).sub(EARTH_C).normalize().applyQuaternion(tmp.q));
   });
   return (
     <group position={EARTH_C}>
-      <mesh ref={ref} rotation={[0.42, 0.9, 0]}>
+      <mesh ref={ref}>
         <sphereGeometry args={[EARTH_R, 256, 256]} />
         <shaderMaterial args={[mat]} fog={false} extensions={{ derivatives: true }} />
       </mesh>
@@ -493,7 +519,7 @@ function Satellite() {
       }
     });
   }, []);
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const t = clock.elapsedTime;
     ref.current.position.y = SAT_POS.y + Math.sin(t * 0.5) * 0.05;
     // a slow, weighty turn; the scroll adds to it so the move reads as a pass around the craft
@@ -513,6 +539,11 @@ function Satellite() {
       const d = disc > 0 ? -bq - Math.sqrt(disc) : -1;
       if (d > 0) link.hit.copy(tmp.axis).multiplyScalar(d).add(link.feed);
       else link.hit.copy(tmp.oc).setLength(EARTH_R).add(EARTH_C);
+    }
+    // for the stills: where the feed and the beam's landing point fall on screen, in %
+    if (LAYER) {
+      const at = (v) => { const p = v.clone().project(camera); return [(p.x * 0.5 + 0.5) * 100, (0.5 - p.y * 0.5) * 100]; };
+      window.__proj = { feed: at(link.feed), hit: at(link.hit) };
     }
   });
   return (
@@ -553,12 +584,16 @@ export default function Orbit() {
       {/* earthshine: the planet lights the craft from below in blue */}
       <directionalLight position={[0, -30, 4]} intensity={1.25} color="#5f8dff" />
       <ambientLight intensity={0.05} />
-      <Earth />
-      <Moon />
-      <Traffic />
-      <Dust />
-      <Satellite />
-      <Downlink />
+      {LAYER !== 'sat' && (
+        <>
+          <Earth />
+          <Moon />
+          <Traffic />
+          <Dust />
+        </>
+      )}
+      {LAYER === 'bg' ? null : <Satellite />}
+      {LAYER ? null : <Downlink />}
     </group>
   );
 }

@@ -4,7 +4,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import Sky from './Sky';
-import Orbit from './Orbit';
+import Orbit, { LAYER } from './Orbit';
 import { story } from './story';
 
 // The film behind the hero: one camera, one take. It opens wide on Earth's horizon with
@@ -94,7 +94,7 @@ function Rig({ fade }) {
 function Film({ fade }) {
   return (
     <>
-      <Sky />
+      {LAYER !== 'sat' && <Sky />}
       <Environment resolution={256} frames={1}>
         <Lightformer form="rect" intensity={3} color="#fff4e6" position={[4, 5, 5]} scale={[8, 4, 1]} />
         <Lightformer form="rect" intensity={1.4} color="#6f8dff" position={[-6, -2, 3]} scale={[6, 6, 1]} />
@@ -106,7 +106,7 @@ function Film({ fade }) {
       <EffectComposer multisampling={4} disableNormalPass>
         <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.82} luminanceSmoothing={0.2} radius={0.72} />
         <ChromaticAberration offset={[0.00035, 0.00035]} radialModulation modulationOffset={0.35} />
-        <Noise opacity={0.014} />
+        <Noise opacity={LAYER ? 0 : 0.014} />
         <Vignette eskil={false} offset={0.24} darkness={0.68} />
       </EffectComposer>
     </>

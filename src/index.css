@@ -261,13 +261,81 @@ body::after {
 /* neutral scrim over the footage: darker at the top and bottom, where the type sits */
 .hero-scrim {
   /* the foot matches the top of the page below (see `main`), so the two meet without an edge */
-  background: linear-gradient(180deg, rgba(6, 8, 18, 0.55) 0%, rgba(6, 8, 18, 0) 28%, rgba(6, 8, 18, 0) 55%, rgba(6, 8, 18, 0.7) 100%);
+  background: linear-gradient(180deg, rgba(6, 8, 18, 0.55) 0%, rgba(6, 8, 18, 0) 28%, rgba(6, 8, 18, 0) 55%, rgba(6, 8, 18, 0.72) 86%, var(--bg) 100%);
 }
 
 /* ---------- the world behind the hero ---------- */
-.world { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--bg); }
-.world canvas { display: block; width: 100%; height: 100%; }
-/* the picture sinks into the page's own colour as the hero ends */
-.world__fade { position: absolute; inset: 0; background: var(--bg); opacity: 0; }
-/* the page proper: it comes up out of that same dark, so there is no edge to see */
-main { position: relative; background: linear-gradient(180deg, rgba(6, 8, 18, 0.7) 0, var(--bg) 60vh); }
+/* the still sits on the page colour while it loads, so nothing flashes */
+.hero { background: var(--bg); }
+/* the renders' stage: their aspect, covering the screen, anchored at the foot like
+   object-position 50% 100%; everything inside is placed in % of the render */
+.hero-stage {
+  --ar: 1.7778;
+  --sat-x: 69.3%; --sat-y: 31.7%;                     /* centre of the craft */
+  --feed-x: 69.05%; --feed-y: 38.98%;                 /* the dish's feed */
+  --beam-len: 30%; --beam-w: 3%; --beam-tilt: 1.44deg;
+  --foot-x: 68.65%; --foot-y: 67%; --ripple-w: 9%;
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: max(100%, calc(100svh * var(--ar))); aspect-ratio: var(--ar);
+}
+@media (max-aspect-ratio: 9/10) {
+  .hero-stage {
+    --ar: 0.4615;
+    --sat-x: 61.9%; --sat-y: 37.2%;
+    --feed-x: 62.27%; --feed-y: 42.42%;
+    --beam-len: 24.6%; --beam-w: 7%; --beam-tilt: -0.76deg;
+    --foot-x: 62.97%; --foot-y: 67%; --ripple-w: 30%;
+  }
+}
+.hero-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the craft is rendered on black: screen it over the sky so the black disappears */
+.hero-layer--sat { mix-blend-mode: screen; }
+.hero-craft { position: absolute; inset: 0; mix-blend-mode: screen; transform-origin: var(--sat-x) var(--sat-y); animation: craft-drift 11s ease-in-out infinite alternate; }
+@keyframes craft-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(-0.5deg); }
+  50% { transform: translate3d(0.15%, -0.45%, 0) rotate(0.2deg); }
+  100% { transform: translate3d(-0.1%, -0.2%, 0) rotate(0.6deg); }
+}
+/* the downlink: a soft cone from the feed, with pulses of signal running down it */
+.hero-beam {
+  position: absolute; left: var(--feed-x); top: var(--feed-y);
+  width: var(--beam-w); height: var(--beam-len);
+  transform: translateX(-50%) rotate(var(--beam-tilt)); transform-origin: 50% 0;
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(180deg, rgba(225, 235, 255, 0) 0, rgba(225, 235, 255, 0) 14px, rgba(225, 235, 255, 0.34) 20px, rgba(225, 235, 255, 0) 30px),
+    linear-gradient(180deg, rgba(220, 230, 255, 0.62) 0%, rgba(185, 205, 255, 0.22) 45%, rgba(170, 195, 255, 0) 100%);
+  background-size: 100% 60px, 100% 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent);
+  filter: blur(0.6px);
+  animation: beam-pulse 2.4s linear infinite, beam-breathe 5s ease-in-out infinite alternate;
+}
+@keyframes beam-pulse { to { background-position: 0 60px, 0 0; } }
+@keyframes beam-breathe { from { opacity: 0.75; } to { opacity: 1; } }
+/* where the beam meets the surface: rings spreading out, flattened by the view */
+.hero-ripple {
+  position: absolute; left: var(--foot-x); top: var(--foot-y);
+  width: var(--ripple-w); aspect-ratio: 4 / 1;
+  border: 1px solid rgba(205, 222, 255, 0.75); border-radius: 50%;
+  box-shadow: 0 0 12px rgba(150, 185, 255, 0.35), inset 0 0 8px rgba(150, 185, 255, 0.25);
+  mix-blend-mode: screen; opacity: 0;
+  transform: translate(-50%, -50%) scale(0.15);
+  animation: ripple 4.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.hero-ripple:nth-of-type(2) { animation-delay: 1.5s; }
+.hero-ripple:nth-of-type(3) { animation-delay: 3s; }
+@keyframes ripple {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15); }
+  15% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-craft, .hero-beam, .hero-ripple { animation: none; }
+  .hero-ripple { opacity: 0; }
+}
+
+/* the headline skills under the hero's name, as on the top line of a CV */
+.hero-skills { display: inline-flex; flex-direction: column; row-gap: 4px; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap; }
+.hero-skills__row { display: flex; justify-content: space-between; align-items: baseline; }
+.hero-skills__sep { margin: 0 0.6em; color: var(--lilac); opacity: 0.7; }
