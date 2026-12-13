@@ -20,9 +20,10 @@ export function Reveal({ children, delay = 0, y = 28, className = '', as = 'div'
 
 // A section heading whose lines rise out of a mask, one after another.
 // The heading itself is observed (the lines start clipped, so they can never intersect).
-export function Heading({ lines, id, className = '' }) {
+export function Heading({ lines, id, className = '', as = 'h2' }) {
+  const Tag = motion[as];
   return (
-    <motion.h2
+    <Tag
       id={id}
       className={`head ${className}`}
       initial="hidden"
@@ -39,6 +40,6 @@ export function Heading({ lines, id, className = '' }) {
           </motion.span>
         </span>
       ))}
-    </motion.h2>
+    </Tag>
   );
 }

@@ -5,7 +5,7 @@ const API_URL = import.meta.env.VITE_CONTACT_API_URL;
 const EMPTY = { name: '', email: '', message: '', website: '' };
 
 const inputClass =
-  'w-full bg-[var(--surface-2)] rounded-xl ring-1 ring-transparent px-4 py-3.5 text-white placeholder-slate-500 ' +
+  'w-full bg-[var(--surface-2)] rounded-md ring-1 ring-transparent px-4 py-3.5 text-white placeholder-slate-500 ' +
   'focus:outline-none focus:ring-[var(--lilac)] transition-colors';
 
 export default function ContactForm() {

@@ -1,8 +1,10 @@
 import { useRef } from 'react';
 import { motion, useScroll } from 'framer-motion';
 import { Heading, Reveal } from '../Reveal';
-import { experience, featuredProjects } from '../../data/content';
+import MoreLink from '../MoreLink';
+import { experience } from '../../data/content';
 
+// Roles in one line each; the full story is on /experience.
 export default function Experience() {
   const listRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 70%', 'end 60%'] });
@@ -13,6 +15,9 @@ export default function Experience() {
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-[18vh]">
             <Heading id="experience-title" lines={['Experience']} />
+            <Reveal delay={0.1} className="mt-8">
+              <MoreLink to="/experience">Full experience and education</MoreLink>
+            </Reveal>
           </div>
         </div>
 
@@ -24,7 +29,7 @@ export default function Experience() {
             className="absolute left-0 top-2 bottom-2 w-px origin-top bg-[var(--lilac)]"
             aria-hidden="true"
           />
-          <ol className="grid gap-16">
+          <ol className="grid gap-14">
             {experience.map((job) => (
               <li key={job.company} className="relative">
                 <span className="absolute -left-[37px] top-2 w-[9px] h-[9px] rounded-full bg-[var(--lilac)]" aria-hidden="true" />
@@ -35,30 +40,11 @@ export default function Experience() {
                     </h3>
                     <p className="t-small text-slate-400">{job.period}</p>
                   </div>
-                  <ul className="mt-4 grid gap-2 text-slate-300 max-w-[62ch]">
-                    {job.points.map((pt) => (
-                      <li key={pt}>{pt}</li>
-                    ))}
-                  </ul>
+                  <p className="mt-3 text-slate-300">{job.summary}</p>
                 </Reveal>
               </li>
             ))}
           </ol>
-        </div>
-      </div>
-
-      <div className="wrap mt-[clamp(6rem,10vw,9rem)]">
-        <Heading id="projects-title" lines={['Featured projects']} />
-        <div className="mt-12 grid md:grid-cols-2 gap-4">
-          {featuredProjects.map((p, i) => (
-            <Reveal key={p.name} delay={0.08 * i} className="project-card panel panel--lit">
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="role-title">{p.name}</h3>
-                <span className="t-small text-slate-400">{p.year}</span>
-              </div>
-              <p className="mt-4 text-slate-300">{p.description}</p>
-            </Reveal>
-          ))}
         </div>
       </div>
     </section>

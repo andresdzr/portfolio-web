@@ -18,17 +18,17 @@ export default function Skills() {
           <Heading id="skills-title" lines={['Technical skills']} />
           <Reveal>
             <LayoutGroup>
-              <div role="group" aria-label="Filter skills" className="flex flex-wrap gap-1 p-1 rounded-full bg-[var(--surface)]">
+              <div role="group" aria-label="Filter skills" className="flex flex-wrap gap-1 p-1 rounded-md bg-[var(--surface)]">
                 {categories.map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setFilter(c)}
                     aria-pressed={filter === c}
-                    className={`relative px-4 py-2 rounded-full t-small transition-colors ${filter === c ? 'text-[var(--bg)]' : 'text-slate-300 hover:text-white'}`}
+                    className={`relative px-4 py-2 rounded t-small transition-colors ${filter === c ? 'text-[var(--bg)]' : 'text-slate-300 hover:text-white'}`}
                   >
                     {filter === c && (
-                      <motion.span layoutId="skill-pill" className="absolute inset-0 rounded-full bg-[var(--ink)]" transition={{ duration: 0.45, ease }} />
+                      <motion.span layoutId="skill-pill" className="absolute inset-0 rounded bg-[var(--ink)]" transition={{ duration: 0.45, ease }} />
                     )}
                     <span className="relative">{c}</span>
                   </button>

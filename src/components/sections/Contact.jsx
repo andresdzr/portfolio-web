@@ -10,7 +10,7 @@ export default function Contact() {
           <Heading id="contact-title" lines={["Let's build", 'something.']} />
           <Reveal>
             <p className="t-lead text-slate-300 mt-6 max-w-[26ch]">
-              Open to data engineering, telecommunications and cloud work, in Madrid or remote.
+              Open to cloud, DevOps and data engineering roles, in Madrid or remote.
             </p>
           </Reveal>
           <Reveal delay={0.08} className="mt-10 flex flex-wrap gap-3">

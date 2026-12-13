@@ -8,7 +8,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] origin-left z-[60] bg-gradient-to-r from-violet-400 via-emerald-300 to-slate-300"
+      className="fixed top-0 left-0 right-0 h-[2px] origin-left z-[60] bg-[var(--lilac)] opacity-70"
     />
   );
 }
