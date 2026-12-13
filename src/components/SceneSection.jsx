@@ -12,7 +12,7 @@ export default function SceneSection({ id, side = 'left', glow = 'violet', scene
   const [nearRef, near] = useNear();
 
   return (
-    <section ref={ref} id={id} aria-labelledby={labelledBy} className="section relative lg:min-h-[100svh] flex flex-col justify-center overflow-clip">
+    <section ref={ref} id={id} aria-labelledby={labelledBy} className="section relative lg:min-h-[100svh] flex flex-col justify-center overflow-x-clip">
       <div className="wrap relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 pointer-events-none">
         <div className={`pointer-events-auto lg:col-span-5 ${side === 'right' ? 'lg:col-start-8' : ''}`}>{children}</div>
       </div>

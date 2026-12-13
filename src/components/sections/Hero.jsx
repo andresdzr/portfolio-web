@@ -78,12 +78,12 @@ export default function Hero() {
           <p className="t-small leading-snug">
             <span className="text-white">{profile.location}</span>
             <br />
-            <span className="text-slate-300">UC3M · Politecnico di Milano</span>
+            <span className="text-slate-300">{profile.title}</span>
           </p>
         </div>
         <p className="t-body text-slate-100 hero-skills">
           {/* two rows justified to one common width, so both lines read as a block */}
-          {[['Telecom', 'Cloud'], ['Data', 'ML', 'AI']].map((row) => (
+          {[['Cloud', 'DevOps'], ['Data', 'AI', 'Telecom']].map((row) => (
             <span key={row[0]} className="hero-skills__row">
               {row.flatMap((s, i) => [
                 i > 0 && <span key={`${s}-sep`} className="hero-skills__sep" aria-hidden="true">|</span>,

@@ -1,35 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 
-// True once the element comes within `margin` of the viewport, and stays true. Heavy
-// content (the 3D scenes) mounts only then, and never before the page itself has finished
-// loading, so it can't compete with the first screen for bandwidth.
-export function useNear(margin = '100% 0px') {
+// Heavy content (the 3D scenes) mounts when it comes within `margin` of the viewport, or
+// earlier, in a quiet moment after the first paint, so it is already drawn when the visitor
+// arrives. Scenes mounted in the background take turns (one every ~120 ms), so building
+// several WebGL canvases never freezes the page at once.
+let queue = Promise.resolve();
+const idle = () =>
+  new Promise((resolve) => {
+    if (window.requestIdleCallback) requestIdleCallback(() => resolve(), { timeout: 500 });
+    else setTimeout(resolve, 120);
+  });
+const nextTurn = () => {
+  const turn = queue.then(idle);
+  queue = turn.then(() => new Promise((r) => setTimeout(r, 120)));
+  return turn;
+};
+
+export function useNear(margin = '150% 0px') {
   const ref = useRef(null);
   const [near, setNear] = useState(false);
-  const [loaded, setLoaded] = useState(() => typeof document !== 'undefined' && document.readyState === 'complete');
 
+  // in view (or close): mount now
   useEffect(() => {
-    if (loaded) return undefined;
-    const done = () => setLoaded(true);
-    window.addEventListener('load', done, { once: true });
-    return () => window.removeEventListener('load', done);
-  }, [loaded]);
-
-  // once the first screen is done, build the scene anyway in the next idle moment, so it is
-  // fully drawn long before the visitor scrolls to it
-  useEffect(() => {
-    if (near || !loaded) return undefined;
-    const go = () => setNear(true);
-    if (window.requestIdleCallback) {
-      const id = requestIdleCallback(go, { timeout: 1200 });
-      return () => cancelIdleCallback(id);
-    }
-    const id = setTimeout(go, 400);
-    return () => clearTimeout(id);
-  }, [near, loaded]);
-
-  useEffect(() => {
-    if (near || !loaded || !ref.current) return undefined;
+    if (near || !ref.current) return undefined;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -41,7 +34,17 @@ export function useNear(margin = '100% 0px') {
     );
     io.observe(ref.current);
     return () => io.disconnect();
-  }, [near, loaded, margin]);
+  }, [near, margin]);
+
+  // otherwise: mount in the background, taking turns with the other scenes
+  useEffect(() => {
+    if (near) return undefined;
+    let alive = true;
+    nextTurn().then(() => alive && setNear(true));
+    return () => {
+      alive = false;
+    };
+  }, [near]);
 
   return [ref, near];
 }

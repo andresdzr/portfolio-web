@@ -31,7 +31,7 @@ export default function StickyIndex({ activeId }) {
                 width: active ? 24 : 8,
                 height: 8,
                 backgroundColor: active ? '#7aa2ff' : '#4b5563',
-                boxShadow: active ? '0 0 12px #7aa2ff' : 'none',
+                boxShadow: 'none',
               }}
               transition={{ duration: 0.3 }}
             />
