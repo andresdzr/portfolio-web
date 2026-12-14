@@ -60,7 +60,7 @@ function Strut({ from, to, color, opacity = 0.55, radius = 0.025 }) {
   );
 }
 
-function Dish({ shiftX }) {
+function Dish({ shiftX, yawOffset }) {
   const group = useRef();
   const ringsRef = useRef([]);
   const beaconRef = useRef();
@@ -84,7 +84,7 @@ function Dish({ shiftX }) {
 
   useFrame((state, delta) => {
     if (group.current) {
-      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, BASE_YAW + rotTarget.current, 3.5, Math.min(delta, 0.05));
+      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, BASE_YAW + yawOffset + rotTarget.current, 3.5, Math.min(delta, 0.05));
     }
     if (beaconRef.current) {
       const pulse = 0.4 + 0.6 * Math.abs(Math.sin(state.clock.elapsedTime * 2));
@@ -113,7 +113,7 @@ function Dish({ shiftX }) {
 
   return (
     <group position={[shiftX, 1.05, 0]}>
-      <group ref={group} rotation={[BASE_PITCH, BASE_YAW, 0]}>
+      <group ref={group} rotation={[BASE_PITCH, BASE_YAW + yawOffset, 0]}>
         {/* Solid shaded parabolic reflector */}
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <latheGeometry args={[profile, 64]} />
@@ -236,14 +236,15 @@ function TransmittedWaves({ ringsRef, waveColors }) {
   );
 }
 
-export default function SatelliteDish({ shiftX = 0 }) {
+// yawOffset turns the whole dish around its vertical axis (Math.PI = 180°)
+export default function SatelliteDish({ shiftX = 0, yawOffset = 0 }) {
   return (
     <Canvas camera={{ position: [4.6, 0.6, 7.2], fov: 34 }} dpr={[1, 1.5]}>
       <ambientLight intensity={0.5} />
       <directionalLight position={[3, 4, 5]} intensity={1.1} color="#e2e8f0" />
       <directionalLight position={[-3, -1, 2]} intensity={0.35} color="#5b8cff" />
       <AutoFit width={13.4 / ZOOM} height={9.3 / ZOOM} />
-      <Dish shiftX={shiftX / ZOOM} />
+      <Dish shiftX={shiftX / ZOOM} yawOffset={yawOffset} />
     </Canvas>
   );
 }

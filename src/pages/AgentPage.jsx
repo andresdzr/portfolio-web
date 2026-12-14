@@ -4,7 +4,7 @@ import IncidentPipeline from '../components/IncidentPipeline';
 import LiveDemo from '../components/LiveDemo';
 import { Heading, Reveal } from '../components/Reveal';
 import { agent } from '../data/content';
-import telegramShot from '../assets/telegram-timeout.png';
+import telegramShot from '../assets/telegram-throttling.png';
 
 // The project page: what it is, the demo, how an incident travels, what it found, and why
 // it is built the way it is.
@@ -29,9 +29,21 @@ export default function AgentPage() {
           </div>
           <Reveal delay={0.12} className="lg:col-span-6">
             <figure className="shot">
-              <img src={telegramShot} alt="Telegram message from the agent: timeout in incident-agent-demo-app, with the evidence lines and the proposed fix" className="shot__img" />
+              <div className="shot__frame">
+                <p className="shot__bar">
+                  <span className="shot__dot" aria-hidden="true" />
+                  Incident agent bot · Telegram
+                </p>
+                <img
+                  src={telegramShot}
+                  width="416"
+                  height="399"
+                  alt="Telegram message from the agent: throttling in incident-agent-demo-app caused by reserved concurrency 0, with the evidence lines, the proposed fix and the runbook it used"
+                  className="shot__img"
+                />
+              </div>
               <figcaption className="mt-3 t-small text-slate-400">
-                A real diagnosis as it reaches Telegram, in Spanish: a timeout fault, 1.8 s and $0.001.
+                A real diagnosis as it reaches Telegram: a throttling fault, 4.5 s and $0.004.
               </figcaption>
             </figure>
           </Reveal>

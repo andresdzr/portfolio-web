@@ -37,7 +37,7 @@ const TOPICS = {
     tone: 'plain',
     glow: 'violet',
     side: 'left',
-    scene: (d) => <SatelliteDish shiftX={d ? 3.6 : 0} />,
+    scene: (d) => <SatelliteDish shiftX={d ? 3.6 : 0} yawOffset={Math.PI} />,
     next: { to: '/experience', label: 'Experience and education' },
   },
 };
