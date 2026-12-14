@@ -15,6 +15,7 @@ const STAGES = [
   { phase: 'done', label: 'Diagnosis ready', note: 'Stored and sent to Telegram' },
 ];
 const CONFIDENCE = { alta: 'high', media: 'medium', baja: 'low' };
+const CATEGORY = { error_codigo: 'code error', permisos: 'permissions', dependencia: 'dependency', configuracion: 'configuration', desconocido: 'unknown' };
 const ORDER = ['injected', 'alarm', 'diagnosing', 'done', 'fixed'];
 
 const FAULTS = [
@@ -210,7 +211,7 @@ export default function LiveDemo() {
               transition={{ duration: 0.6, ease }}
             >
               <p className="t-small text-slate-400">
-                Category <span className="text-white font-semibold">{diagnosis.categoria}</span> · confidence {CONFIDENCE[diagnosis.confianza] ?? diagnosis.confianza}
+                Category <span className="text-white font-semibold">{CATEGORY[diagnosis.categoria] ?? diagnosis.categoria}</span> · confidence {CONFIDENCE[diagnosis.confianza] ?? diagnosis.confianza}
               </p>
               <p className="mt-3 text-slate-100">{diagnosis.causa_probable}</p>
               {diagnosis.evidencias?.length > 0 && (
