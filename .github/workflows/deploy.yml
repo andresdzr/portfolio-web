@@ -32,6 +32,7 @@ jobs:
         run: npm run build
         env:
           VITE_CONTACT_API_URL: ${{ vars.CONTACT_API_URL }}
+          VITE_DEMO_API_URL: ${{ vars.DEMO_API_URL }}
 
       - name: Conectar con AWS
         uses: aws-actions/configure-aws-credentials@v4
